@@ -14,6 +14,7 @@ toggle.addEventListener('click', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (submitButton.disabled) return;
   message.textContent = '';
 
   if (!form.reportValidity()) return;
