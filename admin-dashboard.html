@@ -1,71 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Studio Masengesho administrator area.">
-  <meta name="theme-color" content="#f6f1e8">
-  <title>Studio Dashboard — Studio Masengesho</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin-login.css">
-  <style>
-    .dashboard-wrap{min-height:calc(100vh - 86px);display:grid;place-items:center;padding:48px 7vw}
-    .dashboard-card{width:min(100%,650px);background:rgba(255,255,255,.42);border:1px solid var(--line);padding:clamp(28px,6vw,58px)}
-    .dashboard-card h1{font:clamp(2.5rem,6vw,4.5rem)/1.05 "Playfair Display",serif;margin:20px 0}
-    .dashboard-card h1 em{color:var(--rose)}
-    .dashboard-card p{color:var(--muted);line-height:1.7}
-    .dashboard-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
-    .dashboard-actions a,.dashboard-actions button{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font: .68rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-    .dashboard-actions a{background:transparent;color:var(--ink)}
-    #dashboard-message{font-size:.8rem}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Dashboard — Studio Masengesho</title>
+<meta name="theme-color" content="#181817">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-dashboard.css">
 </head>
 <body>
-  <header class="login-header">
-    <a class="brand" href="index.html">Studio <em>Masengesho</em></a>
-    <a class="back-link" href="index.html">← View gallery</a>
-  </header>
-  <main class="dashboard-wrap">
-    <section class="dashboard-card">
-      <p class="eyebrow">PRIVATE STUDIO · ADMIN AREA</p>
-      <h1>Welcome to your<br><em>studio.</em></h1>
-      <p>You are signed in. This is the starting point for managing artwork and gallery content. We will connect the artwork tools after setting up database permissions.</p>
-      <p id="dashboard-message" role="status" aria-live="polite">Checking your session…</p>
-      <div class="dashboard-actions">
-        <a href="index.html">Open public gallery</a>
-        <button id="sign-out" type="button">Sign out ↗</button>
-      </div>
-    </section>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script>
-    const message = document.querySelector('#dashboard-message');
-    const signOutButton = document.querySelector('#sign-out');
-
-    async function checkSession() {
-      const { data, error } = await window.studioSupabase.auth.getSession();
-      if (error || !data.session) {
-        window.location.replace('admin-login.html');
-        return;
-      }
-      message.textContent = 'Signed in as ' + data.session.user.email + '.';
-    }
-
-    signOutButton.addEventListener('click', async () => {
-      signOutButton.disabled = true;
-      const { error } = await window.studioSupabase.auth.signOut();
-      if (error) {
-        message.textContent = 'Sign out failed. Please try again.';
-        signOutButton.disabled = false;
-        return;
-      }
-      window.location.replace('admin-login.html');
-    });
-
-    checkSession();
-  </script>
-</body>
-</html>
+<div id="session-screen" role="status">Checking your session…</div>
+<div class="app" id="studio-app" hidden>
+<aside class="sidebar">
+  <a class="brand" href="admin-dashboard.html"><span class="brand-mark">M.</span><span>Studio<br><strong>Masengesho</strong></span></a>
+  <p class="nav-label">WORKSPACE</p>
+  <nav aria-label="Studio navigation">
+    <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">◫</span> Overview</button>
+    <button class="nav-item" data-view="library"><span class="nav-icon">▧</span> Artworks</button>
+    <button class="nav-item" data-view="drafts"><span class="nav-icon">◷</span> Drafts</button>
+  </nav>
+  <div class="sidebar-bottom"><a href="index.html" target="_blank" rel="noopener" class="nav-item"><span class="nav-icon">↗</span> Public gallery</a><button id="sign-out" class="nav-item"><span class="nav-icon">⇥</span> Sign out</button><div class="profile"><span class="avatar">M</span><div><strong>Studio account</strong><small id="account-email"></small></div></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><span class="breadcrumb">Studio <span>/</span> <strong id="breadcrumb">Overview</strong></span><span class="local-tag"><i></i> Local workspace</span></header>
+<div class="workspace">
+<section id="overview">
+  <div class="page-heading"><div><p class="eyebrow">YOUR CREATIVE WORKSPACE</p><h1>Welcome to your studio.</h1><p>Organize your artwork and prepare your next exhibition.</p></div><button class="primary add-art">＋ New artwork</button></div>
+  <div class="hero"><div><span class="eyebrow">THE ART OF MAKING</span><h2>Every masterpiece begins<br>with a single stroke.</h2><p>Make room for your next idea.</p><button class="hero-link add-art">Add your next work <span>↗</span></button></div></div>
+  <div class="stats"><article><span>Managed artworks</span><strong id="total-count">0</strong><small>In your local library</small></article><article><span>Published locally</span><strong id="published-count">0</strong><small>Visible in this browser’s gallery</small></article><article><span>Drafts</span><strong id="draft-count">0</strong><small>Not visible in the gallery</small></article></div>
+  <div class="section-heading"><div><h2>Recent artwork</h2><p>Your most recently added works.</p></div><button class="text-button" data-view="library">View all artworks ↗</button></div>
+  <div id="recent-list" class="art-grid"></div>
+</section>
+<section id="library" hidden>
+  <div class="page-heading"><div><p class="eyebrow">COLLECTION MANAGEMENT</p><h1 id="library-title">Artworks</h1><p>Build and organize your collection.</p></div><button class="primary add-art">＋ New artwork</button></div>
+  <div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search artworks…" aria-label="Search artworks"></label><select id="filter" aria-label="Filter artworks"><option value="all">All statuses</option><option value="published">Published locally</option><option value="draft">Drafts</option></select></div>
+  <div id="library-list" class="art-grid"></div>
+  <details class="starter" id="starter"><summary>Existing gallery samples (5)</summary><p>These original sample entries are part of the public page. Your new artwork can be managed above; the sample entries are not editable here yet.</p><ul><li>Blue Hour</li><li>Where the Garden Ends</li><li>Afternoon Table</li><li>A Place to Rest</li><li>Sunlit Room</li></ul></details>
+</section>
+<p class="notice"><strong>Local workspace:</strong> artwork changes are saved in this browser. Shared publishing requires a connected database with admin-only permissions.</p>
+<p id="dashboard-message" role="status" aria-live="polite"></p>
+</div></main>
+</div>
+<dialog id="editor"><form id="art-form">
+<div class="dialog-head"><div><p class="eyebrow">ARTWORK DETAILS</p><h2 id="editor-title">New artwork</h2></div><button type="button" class="close" aria-label="Close">×</button></div>
+<label>Artwork title<input name="title" required maxlength="120" placeholder="e.g. Evening study"></label>
+<label>Medium and year<input name="medium" required maxlength="120" placeholder="e.g. Coloured pencil · 2026"></label>
+<label>Description <small>(optional)</small><textarea name="description" rows="3" maxlength="2000" placeholder="Tell the story behind the artwork"></textarea></label>
+<label class="upload-area"><span id="upload-label">Choose an artwork image</span><small>JPEG, PNG, WebP or GIF · up to 10 MB</small><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"><img id="editor-image" alt="Artwork preview" hidden></label>
+<label>Status<select name="status"><option value="draft">Draft</option><option value="published">Publish to this browser’s gallery</option></select></label>
+<p id="editor-error" role="alert"></p>
+<div class="dialog-actions"><button class="secondary close" type="button">Cancel</button><button class="primary" type="submit">Save artwork</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-dashboard.js"></script>
+</body></html>

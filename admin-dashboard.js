@@ -1,0 +1,134 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const editor = $('editor'), form = $('art-form'), fields = form.elements;
+let db, artworks = [], editing = null, imageData = '', view = 'overview', saving = false;
+const safeImage = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/i.test(value);
+const statusOf = item => item.status === 'draft' ? 'draft' : 'published';
+const message = value => { $('dashboard-message').textContent = value; };
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('studio-masengesho', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('drawings', {keyPath:'id', autoIncrement:true});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Close other gallery tabs and try again.'));
+  });
+}
+function transaction(mode, operation) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('drawings', mode), req = operation(tx.objectStore('drawings'));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Storage operation cancelled.'));
+  });
+}
+async function reload() {
+  artworks = (await transaction('readonly', store => store.getAll())).sort((a,b) => b.id-a.id);
+  render();
+}
+function button(label, handler, className = '') {
+  const el = document.createElement('button'); el.type='button'; el.textContent=label; el.className=className; el.addEventListener('click',handler); return el;
+}
+function empty(container, filtered) {
+  const el = document.createElement('div'); el.className='empty';
+  const icon = document.createElement('span'); icon.className='empty-icon'; icon.textContent='▧';
+  const title = document.createElement('strong'); title.textContent=filtered?'No matching artworks':'Your collection starts here';
+  const p = document.createElement('p'); p.textContent=filtered?'Try a different search or filter.':'Add a drawing and give it a title, medium and status.';
+  el.append(icon,title,p);
+  if(!filtered) el.append(button('＋ Add your first artwork',()=>openEditor(),'secondary'));
+  container.append(el);
+}
+function renderList(container, items, filtered=false) {
+  container.replaceChildren();
+  if(!items.length) { empty(container,filtered); return; }
+  for (const item of items) {
+    const card = document.createElement('article'); card.className='art-card';
+    const img = document.createElement('img'); img.alt=item.title || 'Artwork'; if(safeImage(item.image)) img.src=item.image;
+    const info = document.createElement('div'); info.className='art-info';
+    const h = document.createElement('h3'); h.textContent=item.title;
+    const p = document.createElement('p'); p.textContent=item.medium;
+    const controls = document.createElement('div'); controls.className='art-controls';
+    const status = document.createElement('span'); status.className='badge '+statusOf(item); status.textContent=statusOf(item)==='draft'?'Draft':'Published locally';
+    controls.append(status,button('Edit',()=>openEditor(item)),button('Delete',()=>removeArtwork(item),'delete'));
+    info.append(h,p,controls); card.append(img,info); container.append(card);
+  }
+}
+function render() {
+  $('total-count').textContent=artworks.length;
+  $('published-count').textContent=artworks.filter(a=>statusOf(a)==='published').length;
+  $('draft-count').textContent=artworks.filter(a=>statusOf(a)==='draft').length;
+  renderList($('recent-list'),artworks.slice(0,3));
+  const query=$('search').value.trim().toLowerCase(), filter=view==='drafts'?'draft':$('filter').value;
+  const matches=artworks.filter(a=>(filter==='all'||statusOf(a)===filter)&&[a.title,a.medium,a.description].some(v=>String(v||'').toLowerCase().includes(query)));
+  renderList($('library-list'),matches,Boolean(query||filter!=='all'));
+}
+function changeView(next) {
+  view=next; $('overview').hidden=view!=='overview'; $('library').hidden=view==='overview';
+  const title=view==='overview'?'Overview':view==='drafts'?'Drafts':'Artworks';
+  $('breadcrumb').textContent=title; $('library-title').textContent=title;
+  $('filter').value=view==='drafts'?'draft':'all'; $('filter').disabled=view==='drafts'; $('starter').hidden=view==='drafts';
+  document.querySelectorAll('.nav-item[data-view]').forEach(el=>{const active=el.dataset.view===view; el.classList.toggle('active',active); if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
+  render();
+}
+function openEditor(item=null) {
+  if(!db) { message('Local storage is unavailable.'); return; }
+  editing=item; imageData=item?.image||''; form.reset(); $('editor-error').textContent='';
+  $('editor-title').textContent=item?'Edit artwork':'New artwork';
+  fields.title.value=item?.title||''; fields.medium.value=item?.medium||''; fields.description.value=item?.description||'';
+  fields.status.value=item?statusOf(item):'draft';
+  fields.image.required=!item; $('upload-label').textContent=item?'Replace image (optional)':'Choose an artwork image';
+  const preview=$('editor-image'); preview.hidden=!safeImage(imageData); if(!preview.hidden)preview.src=imageData;else preview.removeAttribute('src');
+  editor.showModal();
+}
+function readFile(file) {
+  return new Promise((resolve,reject)=>{
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>10*1024*1024) return reject(new Error('Choose a JPEG, PNG, WebP or GIF under 10 MB.'));
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image.'));reader.readAsDataURL(file);
+  });
+}
+fields.image.addEventListener('change',async()=>{
+  $('editor-error').textContent='';const file=fields.image.files[0];if(!file)return;
+  try{const url=await readFile(file);if(fields.image.files[0]!==file||!editor.open)return;$('editor-image').src=url;$('editor-image').hidden=false;}
+  catch(e){$('editor-error').textContent=e.message;fields.image.value='';}
+});
+form.addEventListener('submit',async e=>{
+  e.preventDefault(); if(saving)return;
+  const save=form.querySelector('[type=submit]');saving=true;save.disabled=true;$('editor-error').textContent='';
+  try{
+    const title=fields.title.value.trim(),medium=fields.medium.value.trim();
+    if(!title||!medium)throw new Error('Enter a title and medium.');
+    const file=fields.image.files[0],image=file?await readFile(file):imageData;
+    if(!safeImage(image))throw new Error('Choose an artwork image.');
+    const record={title,medium,description:fields.description.value.trim(),status:fields.status.value,image,createdAt:editing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+    if(editing)record.id=editing.id;
+    await transaction('readwrite',store=>editing?store.put(record):store.add(record));
+    editor.close(); await reload();message('Artwork saved in this browser.');
+  }catch(error){$('editor-error').textContent=error.message;message('Artwork could not be saved or refreshed.');}
+  finally{saving=false;save.disabled=false;}
+});
+async function removeArtwork(item) {
+  if(!confirm('Delete "'+item.title+'" from this browser’s gallery?'))return;
+  try{await transaction('readwrite',store=>store.delete(item.id));await reload();message('Artwork deleted.');}
+  catch{message('Could not delete artwork. Please try again.');}
+}
+document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>changeView(el.dataset.view)));
+document.querySelectorAll('.add-art').forEach(el=>el.addEventListener('click',()=>openEditor()));
+document.querySelectorAll('.close').forEach(el=>el.addEventListener('click',()=>{if(!saving)editor.close();}));
+editor.addEventListener('cancel',e=>{if(saving)e.preventDefault();});
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);
+$('sign-out').addEventListener('click',async()=>{
+  const el=$('sign-out');el.disabled=true;
+  try{const {error}=await window.studioSupabase.auth.signOut();if(error)throw error;location.replace('admin-login.html');}
+  catch{message('Sign out failed. Try again.');el.disabled=false;}
+});
+async function init(){
+  try{
+    const {data,error}=await window.studioSupabase.auth.getSession();
+    if(error||!data?.session){location.replace('admin-login.html');return;}
+    $('account-email').textContent=data.session.user.email||'Signed in';
+    $('session-screen').hidden=true;$('studio-app').hidden=false;
+    window.studioSupabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('admin-login.html');});
+    try{db=await openDB();await reload();}catch{message('Could not open local artwork storage. Try refreshing.');render();}
+  }catch{$('session-screen').textContent='Unable to check your session. Refresh the page or return to the login page.';const link=document.createElement('a');link.href='admin-login.html';link.textContent='Return to sign in';$('session-screen').append(link);}
+}
+init();
