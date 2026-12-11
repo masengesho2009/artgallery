@@ -21,16 +21,16 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, transparent 12%, #00000010 40%, #00000085 72%, #000000a0 100%);
+  background: radial-gradient(ellipse at center, #00000080 0%, #00000045 38%, #00000015 80%);
   pointer-events: none;
 }
 a { color: inherit; text-decoration: none; }
-.login-header { display: flex; align-items: center; gap: 28px; padding: 0; }
+.login-header { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 28px; padding: 20px 5vw; }
 .login-header { justify-content: flex-end; }
 .back-link { font: 500 .72rem var(--sans); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
 .back-link:hover { text-decoration: underline; }
-.login-layout { display: flex; align-items: center; justify-content: flex-end; min-height: calc(100svh - 65px); width: 100%; }
-.login-panel { width: min(48%, 640px); min-width: 0; padding: 16px clamp(24px,5vw,80px) 32px 24px; text-shadow: 0 1px 4px #0009; }
+.login-layout { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; width: 100%; padding: 64px 0; }
+.login-panel { width: min(100%, 550px); min-width: 0; padding: 24px clamp(24px,5vw,45px); text-shadow: 0 1px 4px #0009; }
 .login-content { max-width: 460px; width: 100%; margin: auto; padding: 0; }
 .login-content h1 { font: 500 clamp(2.2rem,3.3vw,3.8rem)/1.12 var(--serif); letter-spacing: -.035em; text-align: center; margin: 20px 0 14px; }
 .intro { text-align: center; font: italic 1.22rem/1.5 Georgia,serif; color: var(--subtle); margin: 0 0 42px; }
@@ -52,7 +52,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   body::before { background: linear-gradient(180deg, #0002, #000b 40%, #0009); }
   .login-header { gap: 12px; padding: 20px 5vw; }
   .login-layout { justify-content: center; }
-  .login-panel { width: min(100%,550px); padding: 24px 5vw 40px; }
+  .login-panel { width: min(100%,550px); padding: 24px 5vw; }
   .login-content { padding: 0; }
   .intro { margin-bottom: 28px; }
 }
