@@ -1,8 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const editor = $('editor'), form = $('art-form'), fields = form.elements;
-let db, artworks = [], editing = null, imageData = '', view = 'overview', saving = false;
+let db, artworks = [], editing = null, imageData = '', view = 'overview', saving = false, cloudReady = false;
+const cloud = window.studioCloud, cloudMode = cloud?.enabled === true;
 const safeImage = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/i.test(value);
+const validPreview = value => safeImage(value) || (cloudMode && cloud.isImageUrl(value));
 const statusOf = item => item.status === 'draft' ? 'draft' : 'published';
 const message = value => { $('dashboard-message').textContent = value; };
 function openDB() {
@@ -23,7 +25,7 @@ function transaction(mode, operation) {
   });
 }
 async function reload() {
-  artworks = (await transaction('readonly', store => store.getAll())).sort((a,b) => b.id-a.id);
+  artworks = cloudMode ? await cloud.list() : (await transaction('readonly', store => store.getAll())).sort((a,b) => b.id-a.id);
   render();
 }
 function button(label, handler, className = '') {
@@ -43,12 +45,12 @@ function renderList(container, items, filtered=false) {
   if(!items.length) { empty(container,filtered); return; }
   for (const item of items) {
     const card = document.createElement('article'); card.className='art-card';
-    const img = document.createElement('img'); img.alt=item.title || 'Artwork'; if(safeImage(item.image)) img.src=item.image;
+    const img = document.createElement('img'); img.alt=item.title || 'Artwork'; if(validPreview(item.image)) img.src=item.image;
     const info = document.createElement('div'); info.className='art-info';
     const h = document.createElement('h3'); h.textContent=item.title;
     const p = document.createElement('p'); p.textContent=item.medium;
     const controls = document.createElement('div'); controls.className='art-controls';
-    const status = document.createElement('span'); status.className='badge '+statusOf(item); status.textContent=statusOf(item)==='draft'?'Draft':'Published locally';
+    const status = document.createElement('span'); status.className='badge '+statusOf(item); status.textContent=statusOf(item)==='draft'?'Draft':cloudMode?'Published':'Published locally';
     controls.append(status,button('Edit',()=>openEditor(item)),button('Delete',()=>removeArtwork(item),'delete'));
     info.append(h,p,controls); card.append(img,info); container.append(card);
   }
@@ -71,13 +73,13 @@ function changeView(next) {
   render();
 }
 function openEditor(item=null) {
-  if(!db) { message('Local storage is unavailable.'); return; }
+  if(cloudMode ? !cloudReady : !db) { message('Artwork storage is unavailable.'); return; }
   editing=item; imageData=item?.image||''; form.reset(); $('editor-error').textContent='';
   $('editor-title').textContent=item?'Edit artwork':'New artwork';
   fields.title.value=item?.title||''; fields.medium.value=item?.medium||''; fields.description.value=item?.description||'';
   fields.status.value=item?statusOf(item):'draft';
   fields.image.required=!item; $('upload-label').textContent=item?'Replace image (optional)':'Choose an artwork image';
-  const preview=$('editor-image'); preview.hidden=!safeImage(imageData); if(!preview.hidden)preview.src=imageData;else preview.removeAttribute('src');
+  const preview=$('editor-image'); preview.hidden=!validPreview(imageData); if(!preview.hidden)preview.src=imageData;else preview.removeAttribute('src');
   editor.showModal();
 }
 function readFile(file) {
@@ -97,18 +99,21 @@ form.addEventListener('submit',async e=>{
   try{
     const title=fields.title.value.trim(),medium=fields.medium.value.trim();
     if(!title||!medium)throw new Error('Enter a title and medium.');
-    const file=fields.image.files[0],image=file?await readFile(file):imageData;
-    if(!safeImage(image))throw new Error('Choose an artwork image.');
+    const file=fields.image.files[0],image=cloudMode?imageData:(file?await readFile(file):imageData);
+    if(!cloudMode&&!safeImage(image))throw new Error('Choose an artwork image.');
     const record={title,medium,description:fields.description.value.trim(),status:fields.status.value,image,createdAt:editing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     if(editing)record.id=editing.id;
-    await transaction('readwrite',store=>editing?store.put(record):store.add(record));
-    editor.close(); await reload();message('Artwork saved in this browser.');
+    if(cloudMode && record.status==='published' && (!editing || statusOf(editing)!=='published') && !confirm('Publish this artwork so anyone can view it in your public gallery?')) return;
+    let result={};
+    if(cloudMode) result=await cloud.save(record,file,editing);
+    else await transaction('readwrite',store=>editing?store.put(record):store.add(record));
+    editor.close(); await reload();message(result.warning || (cloudMode?'Artwork saved to your shared gallery.':'Artwork saved in this browser.'));
   }catch(error){$('editor-error').textContent=error.message;message('Artwork could not be saved or refreshed.');}
   finally{saving=false;save.disabled=false;}
 });
 async function removeArtwork(item) {
-  if(!confirm('Delete "'+item.title+'" from this browser’s gallery?'))return;
-  try{await transaction('readwrite',store=>store.delete(item.id));await reload();message('Artwork deleted.');}
+  if(!confirm('Delete "'+item.title+'" '+(cloudMode?'from the shared gallery permanently?':'from this browser’s gallery?')))return;
+  try{const result=cloudMode?await cloud.remove(item):(await transaction('readwrite',store=>store.delete(item.id)),{});await reload();message(result.warning||'Artwork deleted.');}
   catch{message('Could not delete artwork. Please try again.');}
 }
 document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>changeView(el.dataset.view)));
@@ -121,14 +126,57 @@ $('sign-out').addEventListener('click',async()=>{
   try{const {error}=await window.studioSupabase.auth.signOut();if(error)throw error;location.replace('admin-login.html');}
   catch{message('Sign out failed. Try again.');el.disabled=false;}
 });
+function setCloudLabels(){
+  $('workspace-mode').textContent='Cloud workspace';
+  $('total-caption').textContent='In your shared library';
+  $('published-label').textContent='Published';
+  $('published-caption').textContent='Visible to gallery visitors';
+  $('filter').querySelector('[value=published]').textContent='Published';
+  fields.status.querySelector('[value=published]').textContent='Publish to public gallery';
+  $('workspace-notice').textContent='Shared workspace: published artwork is public. Drafts stay private; previously issued image links may remain valid for up to 10 minutes.';
+}
+$('import-local').addEventListener('click',async()=>{
+  if(!cloudReady||!db||saving)return;
+  if(!confirm('Copy local artwork to the shared workspace as private drafts? Nothing will be published or removed from this browser.'))return;
+  const control=$('import-local');control.disabled=true;
+  let copied=0,skipped=0,failed=0;
+  try{
+    const local=await transaction('readonly',store=>store.getAll());
+    for(const record of local){
+      try{
+        if(!safeImage(record.image))throw new Error('Unsupported image');
+        if(!record.cloudImportId){
+          record.cloudImportId=crypto.randomUUID();
+          await transaction('readwrite',store=>store.put(record));
+        }
+        const blob=await (await fetch(record.image)).blob();
+        const result=await cloud.importDraft({id:record.cloudImportId,title:record.title,medium:record.medium,description:record.description||'',status:'draft'},blob);
+        if(result.skipped)skipped++;else copied++;
+      }catch{failed++;}
+    }
+    await reload();message('Import: '+copied+' copied as drafts, '+skipped+' already imported, '+failed+' failed. Original local records were kept.');
+  }catch{message('Import could not finish. Your local artwork has been kept.');}
+  finally{control.disabled=false;}
+});
+function sessionError(text){
+  $('session-screen').textContent=text;
+  const link=document.createElement('a');link.href='admin-login.html';link.textContent='Return to sign in';$('session-screen').append(link);
+}
 async function init(){
   try{
     const {data,error}=await window.studioSupabase.auth.getSession();
     if(error||!data?.session){location.replace('admin-login.html');return;}
+    if(cloudMode){
+      if(!await cloud.isAdmin()){sessionError('This account is not authorized to manage the studio.');return;}
+      cloudReady=true;setCloudLabels();
+    }
     $('account-email').textContent=data.session.user.email||'Signed in';
     $('session-screen').hidden=true;$('studio-app').hidden=false;
     window.studioSupabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('admin-login.html');});
-    try{db=await openDB();await reload();}catch{message('Could not open local artwork storage. Try refreshing.');render();}
-  }catch{$('session-screen').textContent='Unable to check your session. Refresh the page or return to the login page.';const link=document.createElement('a');link.href='admin-login.html';link.textContent='Return to sign in';$('session-screen').append(link);}
+    if(cloudMode){
+      try{await reload();}catch{cloudReady=false;message('Could not load your cloud library. Refresh to try again.');}
+      try{db=await openDB();$('import-local').hidden=false;}catch{message('Local artwork import is not available in this browser.');}
+    }else{try{db=await openDB();await reload();}catch{message('Could not open local artwork storage. Try refreshing.');render();}}
+  }catch{sessionError('Unable to verify your studio access. Refresh the page or return to the login page.');}
 }
 init();
