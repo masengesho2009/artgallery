@@ -1,7 +1,7 @@
-/* Cloud artwork adapter. Keep disabled until the migration and access tests pass. */
+/* Cloud artwork adapter. Uses the gallery’s row-level security policies. */
 (() => {
   'use strict';
-  const enabled = false;
+  const enabled = true;
   const bucket = 'studio-artworks', table = 'studio_artworks';
   const fields = 'id,title,medium,description,status,image_path,created_at,updated_at';
   const formats = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif' };
@@ -23,12 +23,21 @@
     return required(await client().rpc('studio_is_admin')) === true;
   }
   async function list(publicOnly = false) {
-    let query = client().from(table).select(fields).order('created_at',{ascending:false});
-    if(publicOnly) query = query.eq('status','published');
-    const rows = required(await query) || [];
-    if(!rows.length) return [];
-    const results = required(await store().createSignedUrls(rows.map(row=>row.image_path), 600)) || [];
-    const urls = new Map(results.filter(item=>!item.error&&isImageUrl(item.signedUrl)).map(item=>[item.path,item.signedUrl]));
+    const rows=[],urls=new Map();
+    for(let start=0;;){
+      let query=client().from(table).select(fields).order('created_at',{ascending:false}).order('id',{ascending:false});
+      if(publicOnly)query=query.eq('status','published');
+      const page=required(await query.range(start,start+99))||[];
+      if(!page.length)break;
+      const visible=publicOnly?page.filter(row=>row.status==='published'):page;
+      rows.push(...visible);
+      if(visible.length){
+        const signed=required(await store().createSignedUrls(visible.map(row=>row.image_path),600))||[];
+        for(const item of signed)if(!item.error&&isImageUrl(item.signedUrl))urls.set(item.path,item.signedUrl);
+      }
+      if(page.length<100)break;
+      start+=page.length;
+    }
     return rows.map(row=>({
       id:row.id, title:row.title, medium:row.medium, description:row.description,
       status:row.status, imagePath:row.image_path, image:urls.get(row.image_path)||'',

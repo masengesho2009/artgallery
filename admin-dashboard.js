@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const editor = $('editor'), form = $('art-form'), fields = form.elements;
 let db, artworks = [], editing = null, imageData = '', view = 'overview', saving = false, cloudReady = false;
-const cloud = window.studioCloud, cloudMode = cloud?.enabled === true;
+const cloud = window.studioCloud, cloudMode = true;
 const safeImage = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/i.test(value);
 const validPreview = value => safeImage(value) || (cloudMode && cloud.isImageUrl(value));
 const statusOf = item => item.status === 'draft' ? 'draft' : 'published';
@@ -73,7 +73,8 @@ function changeView(next) {
   render();
 }
 function openEditor(item=null) {
-  if(cloudMode ? !cloudReady : !db) { message('Artwork storage is unavailable.'); return; }
+  if(saving)return;
+  if(!cloudReady) { message('Artwork storage is unavailable.'); return; }
   editing=item; imageData=item?.image||''; form.reset(); $('editor-error').textContent='';
   $('editor-title').textContent=item?'Edit artwork':'New artwork';
   fields.title.value=item?.title||''; fields.medium.value=item?.medium||''; fields.description.value=item?.description||'';
@@ -98,23 +99,40 @@ form.addEventListener('submit',async e=>{
   const save=form.querySelector('[type=submit]');saving=true;save.disabled=true;$('editor-error').textContent='';
   try{
     const title=fields.title.value.trim(),medium=fields.medium.value.trim();
+    if(!cloudReady)throw new Error('Refresh to reconnect before saving.');
     if(!title||!medium)throw new Error('Enter a title and medium.');
     const file=fields.image.files[0],image=cloudMode?imageData:(file?await readFile(file):imageData);
     if(!cloudMode&&!safeImage(image))throw new Error('Choose an artwork image.');
     const record={title,medium,description:fields.description.value.trim(),status:fields.status.value,image,createdAt:editing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     if(editing)record.id=editing.id;
+    if(file){
+      const preview=new Image(),url=URL.createObjectURL(file);
+      try{preview.src=url;await preview.decode();}
+      catch{throw new Error('This file could not be opened as an image. Choose another drawing.');}
+      finally{URL.revokeObjectURL(url);}
+    }
     if(cloudMode && record.status==='published' && (!editing || statusOf(editing)!=='published') && !confirm('Publish this artwork so anyone can view it in your public gallery?')) return;
     let result={};
     if(cloudMode) result=await cloud.save(record,file,editing);
     else await transaction('readwrite',store=>editing?store.put(record):store.add(record));
-    editor.close(); await reload();message(result.warning || (cloudMode?'Artwork saved to your shared gallery.':'Artwork saved in this browser.'));
+    editor.close();
+    if(view==='drafts'&&record.status==='published')changeView('library');
+    $('search').value='';
+    if(view!=='drafts')$('filter').value='all';
+    try{await reload();message(result.warning || (record.status==='published'?'Published to the gallery.':'Saved as a private draft.'));}
+    catch{message('Saved successfully. Refresh to see the change.');}
   }catch(error){$('editor-error').textContent=error.message;message('Artwork could not be saved or refreshed.');}
   finally{saving=false;save.disabled=false;}
 });
 async function removeArtwork(item) {
+  if(!cloudReady || saving)return;
   if(!confirm('Delete "'+item.title+'" '+(cloudMode?'from the shared gallery permanently?':'from this browser’s gallery?')))return;
-  try{const result=cloudMode?await cloud.remove(item):(await transaction('readwrite',store=>store.delete(item.id)),{});await reload();message(result.warning||'Artwork deleted.');}
-  catch{message('Could not delete artwork. Please try again.');}
+  try{
+    saving=true;const result=await cloud.remove(item);
+    try{await reload();message(result.warning||'Artwork deleted.');}
+    catch{message('Deleted successfully. Refresh to see the change.');}
+  }
+  catch{message('Could not delete artwork. Refresh and try again.');}finally{saving=false;}
 }
 document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>changeView(el.dataset.view)));
 document.querySelectorAll('.add-art').forEach(el=>el.addEventListener('click',()=>openEditor()));
@@ -167,16 +185,22 @@ async function init(){
     const {data,error}=await window.studioSupabase.auth.getSession();
     if(error||!data?.session){location.replace('admin-login.html');return;}
     if(cloudMode){
-      if(!await cloud.isAdmin()){sessionError('This account is not authorized to manage the studio.');return;}
+      if(!cloud?.enabled)throw new Error('Cloud library unavailable');
+      if(!await cloud.isAdmin()){sessionError('This account is not authorized to manage the gallery.');return;}
       cloudReady=true;setCloudLabels();
     }
     $('account-email').textContent=data.session.user.email||'Signed in';
     $('session-screen').hidden=true;$('studio-app').hidden=false;
-    window.studioSupabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('admin-login.html');});
+    window.studioSupabase.auth.onAuthStateChange((event,session)=>{
+      if(event==='SIGNED_OUT'||!session||session.user.id!==data.session.user.id){
+        cloudReady=false; $('studio-app').hidden=true; editor.close(); location.replace('admin-login.html');
+      }
+    });
+    window.addEventListener('pageshow', e=>{if(e.persisted)location.reload()});
     if(cloudMode){
       try{await reload();}catch{cloudReady=false;message('Could not load your cloud library. Refresh to try again.');}
-      try{db=await openDB();$('import-local').hidden=false;}catch{message('Local artwork import is not available in this browser.');}
+      try{db=await openDB();$('import-local').hidden=!(await transaction('readonly',store=>store.count()));}catch{message('Local artwork import is not available in this browser.');}
     }else{try{db=await openDB();await reload();}catch{message('Could not open local artwork storage. Try refreshing.');render();}}
-  }catch{sessionError('Unable to verify your studio access. Refresh the page or return to the login page.');}
+  }catch{sessionError('Unable to verify your gallery access. Refresh the page or return to the login page.');}
 }
 init();

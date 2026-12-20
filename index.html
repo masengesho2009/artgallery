@@ -3,16 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Original coloured-pencil drawings and works on paper by Studio Masengesho.">
-  <title>Studio Masengesho — Works on Paper</title>
+  <meta name="description" content="Original coloured-pencil drawings and works on paper by Masengesho.">
+  <title>Masengesho — Works on Paper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=pencil-background-v2">
-</head>
+<style>
+#gallery-search{font:inherit;color:inherit;width:100%;max-width:320px;padding:12px 0;border:0;border-bottom:1px solid currentColor;background:none}
+#gallery-status{font-size:.84rem;margin-top:12px}
+.browse{display:flex;justify-content:space-between;margin-top:24px}
+.browse[hidden]{display:none}
+.browse button,#gallery-status button{font:inherit;border:1px solid currentColor;background:none;color:inherit;padding:8px 14px;cursor:pointer}
+.art-card,.lightbox{min-width:0;overflow-wrap:anywhere}
+.lightbox .description{white-space:pre-line;line-height:1.6}
+.lightbox-art .artwork:has(img){aspect-ratio:auto;width:100%}
+@media(max-width:550px){.uploaded-art{grid-column:1/-1;margin-top:0}}
+</style></head>
 <body>
 <header class="site-header">
-  <a class="brand" href="#top">Studio <em>Masengesho</em></a>
+  <a class="brand" href="#top"><em>Masengesho</em></a>
   <button class="menu-button" aria-label="Open menu" aria-expanded="false">Menu</button>
   <nav aria-label="Main navigation"><a href="#work">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a><a href="admin-login.html">Admin</a></nav>
 </header>
@@ -23,7 +33,7 @@
     <div class="hero-bottom"><p>Original coloured-pencil drawings, sketches, and quiet observations from the everyday.</p><a class="round-link" href="#work" aria-label="View gallery">↓</a></div>
   </section>
   <section class="gallery" id="work">
-    <div class="section-heading"><p class="eyebrow">01 / Gallery</p><h2>Selected work</h2><div><p>A growing archive of original drawings.</p><button class="upload-trigger" type="button">+ Add a drawing</button></div></div>
+    <div class="section-heading"><p class="eyebrow">01 / Gallery</p><h2>Selected work</h2><div><input type="search" id="gallery-search" aria-label="Search artwork" placeholder="Search artwork or medium"><p id="gallery-status" role="status"></p></div></div>
     <div class="art-grid" id="art-grid">
       <button class="art-card art-one" data-title="Blue Hour" data-medium="Coloured pencil and ink · 2025"><span class="artwork"><i></i><b></b><strong></strong></span><span class="art-caption">Blue Hour <small>01</small></span></button>
       <button class="art-card art-two" data-title="Where the Garden Ends" data-medium="Graphite on paper · 2026"><span class="artwork"><i></i><b></b><strong></strong></span><span class="art-caption">Where the Garden Ends <small>02</small></span></button>
@@ -34,11 +44,10 @@
   </section>
   <section class="about" id="about"><p class="eyebrow">02 / About the artist</p><div><h2>Observing the ordinary, one pencil mark at a time.</h2><p>I am a visual artist working with graphite, coloured pencil, ink, and watercolour. My work holds onto the intimate details of daily life: changing light, familiar rooms, plants, and remembered places.</p><p class="note">Available for commissions, collaborations, licensing, and exhibitions.</p></div></section>
 </main>
-<footer id="contact"><p class="eyebrow">03 / Contact</p><h2>Let’s make something meaningful.</h2><a class="email" href="mailto:masengeshokeddy192@gmail.com">masengeshokeddy192@gmail.com</a><p class="contact-note">Commissions · Collaborations · Licensing · Exhibitions</p><div class="footer-bottom"><span>© 2026 Studio Masengesho</span><a href="#top">Back to top ↑</a></div></footer>
-<dialog class="lightbox"><button class="close" aria-label="Close artwork">×</button><div class="lightbox-art"></div><div><p class="eyebrow">Selected work</p><h2></h2><p class="medium"></p></div></dialog>
-<dialog class="upload-dialog"><button class="close upload-close" aria-label="Close upload form">×</button><p class="eyebrow">Studio tool</p><h2>Add a drawing</h2><p class="upload-intro">Add a preview of a new work to this browser’s gallery.</p><form id="upload-form"><label>Drawing title<input name="title" required placeholder="e.g. Evening study"></label><label>Medium and year<input name="medium" required placeholder="e.g. Coloured pencil · 2026"></label><label class="file-label">Image file<input name="image" type="file" accept="image/*" required><span>Choose drawing</span></label><img id="image-preview" alt="Drawing preview" hidden><button class="submit-upload" type="submit">Add to gallery</button></form></dialog>
+<footer id="contact"><p class="eyebrow">03 / Contact</p><h2>Let’s make something meaningful.</h2><a class="email" href="mailto:masengeshokeddy192@gmail.com">masengeshokeddy192@gmail.com</a><p class="contact-note">Commissions · Collaborations · Licensing · Exhibitions</p><div class="footer-bottom"><span>© 2026 Masengesho</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog class="lightbox"><button class="close" aria-label="Close artwork">×</button><div class="lightbox-art"></div><div><p class="eyebrow">Selected work</p><h2></h2><p class="medium"></p><p class="description"></p><div class="browse"><button id="prev">← Previous</button><button id="next">Next →</button></div></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="studio-cloud.js"></script><script src="script.js"></script>
+<script src="studio-cloud.js?v=cloud1"></script><script src="script.js?v=cloud1"></script>
 </body>
 </html>

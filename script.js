@@ -1,1 +1,79 @@
-const header=document.querySelector('.site-header'),menu=document.querySelector('.menu-button'),lightbox=document.querySelector('.lightbox'),upload=document.querySelector('.upload-dialog'),grid=document.querySelector('#art-grid'),form=document.querySelector('#upload-form'),input=form.elements.image,preview=document.querySelector('#image-preview');let db;const cloudMode=window.studioCloud?.enabled===true;if(cloudMode){document.querySelector('.upload-trigger').hidden=true;window.studioCloud.list(true).then(rows=>rows.forEach(addCard)).catch(()=>{const note=document.createElement('p');note.textContent='New artwork could not be loaded. Please refresh the page.';note.setAttribute('role','status');grid.after(note);});}else{const request=indexedDB.open('studio-masengesho',1);request.onupgradeneeded=e=>e.target.result.createObjectStore('drawings',{keyPath:'id',autoIncrement:true});request.onsuccess=e=>{db=e.target.result;const read=db.transaction('drawings').objectStore('drawings').getAll();read.onsuccess=()=>read.result.filter(d=>d.status!=='draft').forEach(addCard)}};menu.onclick=()=>{const open=header.classList.toggle('open');menu.setAttribute('aria-expanded',open)};function show(card){const copy=card.querySelector('.artwork').cloneNode(true);lightbox.querySelector('.lightbox-art').replaceChildren(copy);lightbox.querySelector('h2').textContent=card.dataset.title;lightbox.querySelector('.medium').textContent=card.dataset.medium;lightbox.showModal()}function bind(card){card.onclick=()=>show(card)}function addCard(d){const card=document.createElement('button');card.className='art-card uploaded-art';card.dataset.title=d.title;card.dataset.medium=d.medium;card.innerHTML='<span class="artwork"><img alt=""></span><span class="art-caption"></span>';if(d.image)card.querySelector('img').src=d.image;card.querySelector('img').alt=d.title;card.querySelector('.art-caption').append(d.title,Object.assign(document.createElement('small'),{textContent:String(document.querySelectorAll('.art-card').length+1).padStart(2,'0')}));bind(card);grid.append(card)}document.querySelectorAll('.art-card').forEach(bind);document.querySelector('.upload-trigger').onclick=()=>{if(!cloudMode)upload.showModal()};document.querySelector('.upload-close').onclick=()=>upload.close();lightbox.querySelector('.close').onclick=()=>lightbox.close();input.onchange=()=>{const file=input.files[0];if(file){preview.src=URL.createObjectURL(file);preview.hidden=false}};form.onsubmit=e=>{e.preventDefault();const file=input.files[0];if(cloudMode||!file||!db)return;const reader=new FileReader();reader.onload=()=>{const drawing={title:form.elements.title.value,medium:form.elements.medium.value,image:reader.result};const save=db.transaction('drawings','readwrite').objectStore('drawings').add(drawing);save.onsuccess=()=>{addCard(drawing);form.reset();preview.hidden=true;upload.close()}};reader.readAsDataURL(file)};[lightbox,upload].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>header.classList.remove('open'));
+'use strict';
+const header=document.querySelector('.site-header');
+const menu=document.querySelector('.menu-button');
+const grid=document.querySelector('#art-grid');
+const lightbox=document.querySelector('.lightbox');
+const notice=document.querySelector('#gallery-status');
+const search=document.querySelector('#gallery-search');
+const samples=Array.from(grid.children);
+let collection=null,active=null,loading=false;
+
+function setMenu(open){
+  header.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',String(open));
+}
+menu.onclick=()=>setMenu(!header.classList.contains('open'));
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>setMenu(false));
+function show(card){
+  active=card;
+  const copy=card.querySelector('.artwork').cloneNode(true);
+  lightbox.querySelector('.lightbox-art').replaceChildren(copy);
+  lightbox.querySelector('h2').textContent=card.dataset.title;
+  lightbox.querySelector('.medium').textContent=card.dataset.medium;
+  lightbox.querySelector('.description').textContent=card.dataset.description||'';
+  if(!lightbox.open) lightbox.showModal();
+}
+function move(delta){
+  const cards=Array.from(grid.children);
+  if(cards.length) show(cards[(cards.indexOf(active)+delta+cards.length)%cards.length]);
+}
+lightbox.querySelector('.close').onclick=()=>lightbox.close();
+lightbox.onclick=e=>{if(e.target===lightbox)lightbox.close()};
+lightbox.onkeydown=e=>{
+  if(e.key==='ArrowRight')move(1);
+  if(e.key==='ArrowLeft')move(-1);
+};
+document.querySelector('#prev').onclick=()=>move(-1);
+document.querySelector('#next').onclick=()=>move(1);
+samples.forEach(card=>card.onclick=()=>show(card));
+function cardFor(item,i){
+  const card=document.createElement('button');
+  card.type='button';card.className='art-card uploaded-art';
+  card.dataset.title=item.title;card.dataset.medium=item.medium;
+  card.dataset.description=item.description||'';
+  const frame=document.createElement('span');frame.className='artwork';
+  const image=document.createElement('img');image.alt=item.title;
+  image.onerror=()=>{frame.textContent='Image unavailable. Refresh to retry.'};
+  if(item.image) {image.src=item.image;frame.append(image)}
+  else frame.textContent='Image unavailable. Refresh to retry.';
+  const caption=document.createElement('span');caption.className='art-caption';
+  const number=document.createElement('small');number.textContent=String(i+1).padStart(2,'0');
+  caption.append(item.title,number);card.append(frame,caption);
+  card.onclick=()=>show(card);return card;
+}
+function render(){
+  const q=search.value.trim().toLowerCase();
+  const published=collection?.length>0;
+  const cards=published?collection.map(cardFor):samples;
+  const matches=cards.filter(card=>Object.values(card.dataset).join(' ').toLowerCase().includes(q));
+  grid.replaceChildren(...matches);
+  notice.textContent=!matches.length?'No matching artwork.':published?'':'Sample collection · Original artwork coming soon.';
+  lightbox.querySelector('.browse').hidden=matches.length<2;
+}
+search.oninput=render;
+async function refresh(){
+  if(loading || document.hidden || lightbox.open)return;
+  loading=true;
+  try{
+    const rows=await window.studioCloud.list(true);
+    collection=rows.filter(row=>row.status==='published');
+    if(!lightbox.open)render();
+  }catch{
+    notice.textContent=collection?.length?'Unable to refresh. Showing the last loaded collection.':'Could not load original artwork. Showing samples.';
+    const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=refresh;notice.append(' ',retry);
+  }finally{loading=false}
+}
+render();refresh();
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(refresh,480000);
