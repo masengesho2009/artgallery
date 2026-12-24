@@ -8,7 +8,10 @@ input{cursor:text}
 button{display:block}
 header,nav,figcaption,.controls,.bar,.fields,.details,footer div,.explore{display:flex;align-items:center;justify-content:space-between}
 header{padding:22px 0}
-.name{font:32px var(--serif);letter-spacing:-1.5px}
+.name{display:inline-block;font:italic 46px/1 var(--serif);letter-spacing:-.065em;padding-right:.12em;color:#f2eadc}
+.name i{font-weight:700}
+.name span{color:#ffbe54;font-weight:bold;margin:0 .045em}
+.name:hover{text-decoration:none;color:#ffda9d}
 nav{gap:clamp(20px,3vw,52px);font-size:14px}
 .hero{display:grid;grid-template-columns:39% 61%;padding:4.2vw 0 3.3vw;align-items:center}
 .intro{padding:0 10% 4% 0}
@@ -62,14 +65,14 @@ body:has(dialog[open]){overflow:hidden}
 #about{grid-template-columns:1fr;gap:26px}
 section:not(.hero){padding:34px 0 46px}}
 @media(max-width:570px){
-.name{font-size:24px}nav{gap:12px;font-size:12px}
+.name{font-size:35px}nav{gap:12px;font-size:12px}
 body{width:91%}header{padding:18px 0}
 nav a:last-child{font-size:0}nav a:last-child:before{content:'Contact';font-size:12px}
 figcaption small{display:block}.fields{width:100%;gap:12px}
 select,input{width:48%;max-width:none}
 #grid{grid-template-columns:1fr}footer div{font-size:11px;gap:12px}
 dialog{padding:14px}.controls{gap:6px}}
-@media(max-width:365px){header{flex-direction:column;gap:12px}}
+@media(max-width:365px){.name{font-size:30px}nav{gap:8px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.frame img{transition:none}}
 #contact .contact-panel{display:grid;grid-template-columns:39% 61%;border:0;padding:0 0 28px}
 .contact-panel h2{font-size:clamp(30px,2.8vw,42px)}
