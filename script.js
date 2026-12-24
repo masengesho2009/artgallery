@@ -1,10 +1,7 @@
 'use strict';
 const $=q=>document.querySelector(q);
-const samples=[['Profile','Charcoal'],['Oranges and a Jug','Gouache'],['Banana Leaves','Ink']].map(([title,medium],i)=>({
-  title,medium,image:window.studies?.[i],description:'AI-generated sample for the gallery preview. Not an original work by the artist.'
-}));
-let works=samples, filtered=[], current=0, group=[], busy=false, failed=false;
-const dialog=$('dialog'), search=$('input'), filter=$('select');
+let works=[], filtered=[], current=0, group=[], busy=false, failed=false;
+const dialog=$('dialog'), search=$('input');
 function picture(item){
   const img=new Image();
   img.alt=item.title;
@@ -40,14 +37,15 @@ dialog.onclick=e=>{
 };
 function render(){
   const q=search.value.trim().toLowerCase();
-  filtered=works.filter(w=>(!filter.value||w.medium===filter.value)&&
+  filtered=works.filter(w=>
     [w.title,w.medium,w.description].join(' ').toLowerCase().includes(q));
   const status=$('#status');
-  status.textContent=works===samples?'AI-generated samples · Original works coming soon.':'';
-  if(!filtered.length){
+  search.hidden=!works.length;
+  status.textContent=works.length||failed?'':'Pencil drawings coming soon.';
+  if(works.length&&!filtered.length){
     status.textContent='No matches. ';
-    const reset=document.createElement('button');reset.textContent='Clear filters';
-    reset.onclick=()=>{filter.value=search.value='';render();search.focus()};status.append(reset);
+    const reset=document.createElement('button');reset.textContent='Clear search';
+    reset.onclick=()=>{search.value='';render();search.focus()};status.append(reset);
   }
   if(failed){
     const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=refresh;
@@ -62,13 +60,9 @@ function render(){
     return card;
   }));
 }
-search.oninput=filter.onchange=render;
+search.oninput=render;
 function update(rows){
-  works=rows.length?rows:samples;
-  const selected=filter.value;
-  const media=[...new Set(works.map(w=>w.medium).filter(Boolean))].sort();
-  filter.replaceChildren(new Option('All media',''),...media.map(m=>new Option(m,m)));
-  if(media.includes(selected))filter.value=selected;
+  works=rows;
   render();
 }
 async function refresh(){
@@ -80,7 +74,7 @@ async function refresh(){
     if(!dialog.open)update(rows.filter(w=>w.status==='published'));
   }catch{failed=true;render()}finally{busy=false}
 }
-update([]);
+$('#status').textContent='Loading drawings…';
 window.addEventListener('DOMContentLoaded',refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 document.addEventListener('visibilitychange',refresh);
