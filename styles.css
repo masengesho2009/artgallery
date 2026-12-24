@@ -44,7 +44,6 @@ select,input{padding:10px 0;border-bottom:1px solid #999;max-width:180px}
 h3{font:clamp(26px,2.4vw,46px) var(--serif);letter-spacing:-.03em}
 #about p{max-width:620px;font-size:18px;line-height:1.7;margin-top:16px;color:#51554e}
 footer{padding-bottom:25px}
-.email{display:inline-block;font:clamp(18px,4.5vw,76px) var(--serif);letter-spacing:-.045em;margin:22px 0 58px;overflow-wrap:anywhere}
 footer div{gap:20px}
 footer span{margin-right:auto}
 dialog{width:min(94%,1080px);border:0;padding:24px;color:inherit;overflow-wrap:anywhere}
@@ -72,3 +71,18 @@ select,input{width:48%;max-width:none}
 dialog{padding:14px}.controls{gap:6px}}
 @media(max-width:365px){header{flex-direction:column;gap:12px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.frame img{transition:none}}
+#contact .contact-panel{display:grid;grid-template-columns:39% 61%;border:0;padding:0 0 60px}
+.contact-panel h2 i{color:var(--green)}
+.contact-panel article p{max-width:32ch;margin:20px 30px 0 0;line-height:1.7;color:#51554e}
+.contact-panel address{font-style:normal;min-width:0}
+.contact-panel address a{display:grid;grid-template-columns:20% 1fr auto;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid var(--line);font:clamp(19px,1.9vw,32px) var(--serif);letter-spacing:-.025em;overflow-wrap:anywhere}
+.contact-panel address a:hover,.contact-panel address a:focus-visible{color:var(--green);background:#f7f8f4;text-decoration:none}
+.contact-panel address a span:last-child{font:22px Arial;color:var(--green)}
+@media(max-width:950px){
+#contact .contact-panel{grid-template-columns:100%;gap:18px}
+.contact-panel article p{max-width:52ch}
+}
+@media(max-width:620px){
+.contact-panel address a{grid-template-columns:1fr auto;gap:7px;font-size:clamp(16px,4.9vw,23px)}
+.contact-panel address a span:last-child{grid-area:1/2/3/3}
+}
