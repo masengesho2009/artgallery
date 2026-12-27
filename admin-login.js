@@ -34,7 +34,7 @@ form.addEventListener('submit', async (event) => {
     if (error) throw error;
     if (!data.session) throw new Error('Sign-in did not create a session.');
 
-    window.location.href = 'admin-dashboard.html';
+    window.location.href = 'admin-dashboard.html?v=kart2';
   } catch (error) {
     message.textContent = error.message === 'Invalid login credentials'
       ? 'The email or password is incorrect. Please try again.'
