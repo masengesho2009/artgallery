@@ -7,12 +7,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin-dashboard.css">
-<style>#dashboard-message:not(:empty){position:sticky;top:10px;padding:12px 16px;background:#fff9ec;border:1px solid #c8ae8a;border-radius:6px;z-index:2}.art-controls button{min-height:36px}.toolbar .search{min-width:0}</style></head>
+<style>#dashboard-message:not(:empty){position:sticky;top:10px;padding:12px 16px;background:#fff9ec;border:1px solid #c8ae8a;border-radius:6px;z-index:2}.art-controls button{min-height:36px}.toolbar .search{min-width:0}
+.brand.signature{display:inline-block;align-self:flex-start;font:italic 46px/1 Georgia,'Times New Roman',serif;letter-spacing:-.065em;padding-right:.12em;color:#f2eadc}
+.signature i{font-weight:700}
+.signature span{color:#ffbe54;font-weight:bold;margin:0 .045em}
+.brand.signature:hover{color:#ffda9d;text-decoration:none}
+@media(max-width:570px){.brand.signature{font-size:35px}}
+@media(max-width:365px){.brand.signature{font-size:30px}}
+</style></head>
 <body>
 <div id="session-screen" role="status">Checking your session…</div>
 <div class="app" id="studio-app" hidden>
 <aside class="sidebar">
-  <a class="brand" href="admin-dashboard.html"><span class="brand-mark">M.</span><span><strong>Masengesho</strong></span></a>
+  <a class="brand signature" href="admin-dashboard.html" aria-label="k.art dashboard"><i>k</i><span>.</span>art</a>
   <p class="nav-label">WORKSPACE</p>
   <nav aria-label="Gallery navigation">
     <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">◫</span> Overview</button>
