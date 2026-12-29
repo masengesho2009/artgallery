@@ -56,3 +56,10 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   .login-content { padding: 0; }
   .intro { margin-bottom: 28px; }
 }
+
+/* Private entry retains the artwork backdrop and signature mark. */
+.login-header{justify-content:space-between}
+.login-brand{font:italic 2.35rem/1 Georgia,'Times New Roman',serif;letter-spacing:-.06em;color:#f6f1e8}
+.login-brand i{font-weight:700}
+.login-brand span{color:#ffbe54;font-weight:bold;margin:0 .04em}
+@media(max-width:460px){.login-brand{font-size:1.9rem}.back-link{font-size:.69rem}}

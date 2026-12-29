@@ -69,7 +69,7 @@ async function refresh(){
   if(document.hidden||busy||dialog.open)return;
   busy=true;
   try{
-    const rows=await window.studioCloud.list(true);
+    const rows=await window.galleryCloud.list();
     failed=false;
     if(!dialog.open)update(rows.filter(w=>w.status==='published'));
   }catch{failed=true;render()}finally{busy=false}
@@ -78,4 +78,6 @@ $('#status').textContent='Loading drawings…';
 window.addEventListener('DOMContentLoaded',refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 document.addEventListener('visibilitychange',refresh);
-setInterval(refresh,480000);
+window.addEventListener('focus',refresh);
+dialog.addEventListener('close',refresh);
+setInterval(refresh,60000);

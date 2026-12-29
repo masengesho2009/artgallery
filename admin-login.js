@@ -34,11 +34,20 @@ form.addEventListener('submit', async (event) => {
     if (error) throw error;
     if (!data.session) throw new Error('Sign-in did not create a session.');
 
-    window.location.href = 'admin-dashboard.html?v=kart2';
+    // Authentication alone does not confer gallery management access.
+    const verified = await window.studioSupabase.auth.getUser();
+    if (verified.error || !verified.data?.user) throw new Error('Unable to verify account.');
+    const membership = await window.studioSupabase.rpc('studio_is_admin');
+    if (membership.error || membership.data !== true) {
+      await window.studioSupabase.auth.signOut({ scope: 'local' });
+      throw new Error('This account is not authorized to manage K Art.');
+    }
+    password.value = '';
+    window.location.replace('dashboard.html');
   } catch (error) {
     message.textContent = error.message === 'Invalid login credentials'
       ? 'The email or password is incorrect. Please try again.'
-      : 'We could not sign you in. Please check your connection and try again.';
+      : error.message === 'This account is not authorized to manage K Art.' ? error.message : 'We could not verify your sign-in. Please check your connection and try again.';
     submitButton.disabled = false;
     submitButton.innerHTML = 'Sign in <span aria-hidden="true">↗</span>';
   }

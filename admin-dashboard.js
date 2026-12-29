@@ -68,7 +68,7 @@ function changeView(next) {
   view=next; $('overview').hidden=view!=='overview'; $('library').hidden=view==='overview';
   const title=view==='overview'?'Overview':view==='drafts'?'Drafts':'Artworks';
   $('breadcrumb').textContent=title; $('library-title').textContent=title;
-  $('filter').value=view==='drafts'?'draft':'all'; $('filter').disabled=view==='drafts'; $('starter').hidden=view==='drafts';
+  $('filter').value=view==='drafts'?'draft':'all'; $('filter').disabled=view==='drafts';
   document.querySelectorAll('.nav-item[data-view]').forEach(el=>{const active=el.dataset.view===view; el.classList.toggle('active',active); if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
   render();
 }
@@ -111,7 +111,7 @@ form.addEventListener('submit',async e=>{
       catch{throw new Error('This file could not be opened as an image. Choose another drawing.');}
       finally{URL.revokeObjectURL(url);}
     }
-    if(cloudMode && record.status==='published' && (!editing || statusOf(editing)!=='published') && !confirm('Publish this artwork so anyone can view it in your public gallery?')) return;
+    if(cloudMode && record.status==='published' && (!editing || statusOf(editing)!=='published') && !confirm('Publish this artwork and its description for anyone to see? Make sure the image contains no private information.')) return;
     let result={};
     if(cloudMode) result=await cloud.save(record,file,editing);
     else await transaction('readwrite',store=>editing?store.put(record):store.add(record));
@@ -141,7 +141,7 @@ editor.addEventListener('cancel',e=>{if(saving)e.preventDefault();});
 $('search').addEventListener('input',render);$('filter').addEventListener('change',render);
 $('sign-out').addEventListener('click',async()=>{
   const el=$('sign-out');el.disabled=true;
-  try{const {error}=await window.studioSupabase.auth.signOut();if(error)throw error;location.replace('admin-login.html');}
+  try{const {error}=await window.studioSupabase.auth.signOut();if(error)throw error;location.replace('./');}
   catch{message('Sign out failed. Try again.');el.disabled=false;}
 });
 function setCloudLabels(){
@@ -151,7 +151,7 @@ function setCloudLabels(){
   $('published-caption').textContent='Visible to gallery visitors';
   $('filter').querySelector('[value=published]').textContent='Published';
   fields.status.querySelector('[value=published]').textContent='Publish to public gallery';
-  $('workspace-notice').textContent='Shared workspace: published artwork is public. Drafts stay private; previously issued image links may remain valid for up to 10 minutes.';
+  $('workspace-notice').textContent='Drafts are private. Publish only drawings you want visitors to see; remove any personal or location information from your photos before publishing. Previously issued image links may remain valid for up to 10 minutes.';
 }
 $('import-local').addEventListener('click',async()=>{
   if(!cloudReady||!db||saving)return;
@@ -178,22 +178,24 @@ $('import-local').addEventListener('click',async()=>{
 });
 function sessionError(text){
   $('session-screen').textContent=text;
-  const link=document.createElement('a');link.href='admin-login.html';link.textContent='Return to sign in';$('session-screen').append(link);
+  const link=document.createElement('a');link.href='./';link.textContent='Return to sign in';$('session-screen').append(link);
 }
 async function init(){
   try{
     const {data,error}=await window.studioSupabase.auth.getSession();
-    if(error||!data?.session){location.replace('admin-login.html');return;}
+    if(error||!data?.session){location.replace('./');return;}
+    const verified = await window.studioSupabase.auth.getUser();
+    if(verified.error||!verified.data?.user||verified.data.user.id!==data.session.user.id){sessionError('Unable to verify your account. Sign in again.');return;}
     if(cloudMode){
       if(!cloud?.enabled)throw new Error('Cloud library unavailable');
-      if(!await cloud.isAdmin()){sessionError('This account is not authorized to manage the gallery.');return;}
+      if(!await cloud.isAdmin()){await window.studioSupabase.auth.signOut({scope:'local'});sessionError('This account is not authorized to manage the gallery.');return;}
       cloudReady=true;setCloudLabels();
     }
     $('account-email').textContent=data.session.user.email||'Signed in';
     $('session-screen').hidden=true;$('studio-app').hidden=false;
     window.studioSupabase.auth.onAuthStateChange((event,session)=>{
       if(event==='SIGNED_OUT'||!session||session.user.id!==data.session.user.id){
-        cloudReady=false; $('studio-app').hidden=true; editor.close(); location.replace('admin-login.html');
+        cloudReady=false; $('studio-app').hidden=true; editor.close(); location.replace('./');
       }
     });
     window.addEventListener('pageshow', e=>{if(e.persisted)location.reload()});
