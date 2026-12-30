@@ -1,52 +1,125 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K Art — Pencil Drawings</title>
-<meta name="description" content="Explore the pencil drawings of Masengesho Keddy Heroise, a self-taught visual artist in Rwanda.">
-<link rel="stylesheet" href="gallery-art.css">
-<link rel="stylesheet" href="styles.css?v=signature1">
-
-</head>
-<body id="top">
-<header><a class="name" href="#top" aria-label="k.art home"><i>k</i><span>.</span>art</a>
-<nav aria-label="Main"><a href="#work">Collection</a><a href="#about">Artist</a><a href="#contact">Contact ↗</a></nav></header>
-<main>
-<section class="hero">
-<div class="intro">
-<h1>“Every masterpiece begins with <i>a single stroke.”</i></h1>
-<a class="explore" href="#work">Explore collection <span>↓</span></a>
-</div>
-</section>
-<section id="work">
-<div class="bar"><h2>Collection</h2>
-<input hidden type="search" placeholder="Search drawings" aria-label="Search drawings"></div>
-<p id="status" role="status"></p>
-<div id="grid"></div>
-</section>
-<section id="about"><h2>The artist</h2><div><h3>Masengesho Keddy Heroise</h3>
-<p>At five, I drew bicycles, cars and airplanes. I taught myself to draw by looking at what I’d put on the page, comparing it with the real thing and trying again. All I wanted was for the bicycle on my page to look like the one in front of me.</p>
-<p>Years later, a classmate and I spent about twenty hours on a drawing for a school competition in Rwanda. The theme was family unity. Drawing a family was one thing. Showing how the people in it depended on each other was the real challenge.</p>
-<p>Our drawing won first place. Today, I still use only a pencil, and when I draw a portrait, I want you to see more than a likeness. I want you to wonder about the person.</p>
-</div></section>
-</main>
-<footer id="contact" aria-labelledby="contact-title">
-<section class="contact-panel">
-<article><h2 id="contact-title">Get in <i>touch</i></h2>
-</article>
-<address>
-<a href="mailto:masengeshokeddy192@gmail.com"><span class="label">Email</span><span>masengeshokeddy192@gmail.com</span><span aria-hidden="true">↗</span></a>
-<a href="https://www.instagram.com/m.heroise/" target="_blank" rel="noopener noreferrer"><span class="label">Instagram</span><span>@m.heroise</span><span aria-hidden="true">↗</span></a>
-<a href="https://www.linkedin.com/in/masengesho-keddy-1a814a336/" target="_blank" rel="noopener noreferrer"><span class="label">LinkedIn</span><span>Masengesho Keddy Heroise</span><span aria-hidden="true">↗</span></a>
-</address>
-</section>
-<div><span>© 2026 K Art</span><a href="#top">Back to top ↑</a></div></footer>
-<dialog aria-labelledby="art-title"><button id="close" aria-label="Close artwork">×</button><div id="large"></div>
-<div class="details"><div><h3 id="art-title"></h3><p id="medium"></p></div><div class="controls"><button aria-label="Previous artwork" id="prev">←</button><button aria-label="Next artwork" id="next">→</button></div></div>
-<p id="description"></p></dialog>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="supabase-config.js?v=final1" data-mode="public"></script>
-<script defer src="gallery-cloud.js?v=final1"></script>
-<script defer src="script.js?v=final1"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>K Art — Pencil Drawings</title>
+    <meta
+      name="description"
+      content="Explore the pencil drawings of Masengesho Keddy Heroise, a self-taught visual artist in Rwanda."
+    />
+    <link rel="stylesheet" href="gallery/art.css" />
+    <link rel="stylesheet" href="gallery/gallery.css" />
+  </head>
+  <body id="top">
+    <header>
+      <a class="name" href="#top" aria-label="k.art home"
+        ><i>k</i><span>.</span>art</a
+      >
+      <nav aria-label="Main">
+        <a href="#work">Collection</a><a href="#about">Artist</a
+        ><a href="#contact">Contact ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <h1>“Every masterpiece begins with <i>a single stroke.”</i></h1>
+          <a class="explore" href="#work">Explore collection <span>↓</span></a>
+        </div>
+      </section>
+      <section id="work">
+        <div class="bar">
+          <h2>Collection</h2>
+          <input
+            hidden
+            type="search"
+            placeholder="Search drawings"
+            aria-label="Search drawings"
+          />
+        </div>
+        <p id="status" role="status">Loading drawings…</p>
+        <div id="grid"></div>
+      </section>
+      <section id="about">
+        <h2>The artist</h2>
+        <div>
+          <h3>Masengesho Keddy Heroise</h3>
+          <p>
+            At five, I drew bicycles, cars and airplanes. I taught myself to
+            draw by looking at what I’d put on the page, comparing it with the
+            real thing and trying again. All I wanted was for the bicycle on my
+            page to look like the one in front of me.
+          </p>
+          <p>
+            Years later, a classmate and I spent about twenty hours on a drawing
+            for a school competition in Rwanda. The theme was family unity.
+            Drawing a family was one thing. Showing how the people in it
+            depended on each other was the real challenge.
+          </p>
+          <p>
+            Our drawing won first place. Today, I still use only a pencil, and
+            when I draw a portrait, I want you to see more than a likeness. I
+            want you to wonder about the person.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer id="contact" aria-labelledby="contact-title">
+      <section class="contact-panel">
+        <article>
+          <h2 id="contact-title">Get in <i>touch</i></h2>
+        </article>
+        <address>
+          <a href="tel:+250792979511"
+            ><span class="label">Phone</span><span>+250 792 979 511</span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a href="mailto:masengeshokeddy192@gmail.com"
+            ><span class="label">Email</span
+            ><span>masengeshokeddy192@gmail.com</span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a
+            href="https://www.instagram.com/m.heroise/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span class="label">Instagram</span><span>@m.heroise</span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a
+            href="https://www.linkedin.com/in/masengesho-keddy-1a814a336/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span class="label">LinkedIn</span
+            ><span>Masengesho Keddy Heroise</span
+            ><span aria-hidden="true">↗</span></a
+          >
+        </address>
+      </section>
+      <div><span>© 2026 K Art</span><a href="#top">Back to top ↑</a></div>
+    </footer>
+    <dialog aria-labelledby="art-title">
+      <button id="close" aria-label="Close artwork">×</button>
+      <div id="large"></div>
+      <div class="details">
+        <div>
+          <h3 id="art-title"></h3>
+          <p id="medium"></p>
+        </div>
+        <div class="controls">
+          <button aria-label="Previous artwork" id="prev">←</button
+          ><button aria-label="Next artwork" id="next">→</button>
+        </div>
+      </div>
+      <p id="description"></p>
+    </dialog>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+    ></script>
+    <script defer src="shared/config.js" data-mode="public"></script>
+    <script defer src="gallery/data.js"></script>
+    <script defer src="gallery/gallery.js"></script>
+  </body>
+</html>

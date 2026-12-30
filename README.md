@@ -1,17 +1,49 @@
-# K Art — pencil drawing portfolio
+# K Art | Masengesho Keddy Heroise
 
-- Public gallery: https://masengesho2009.github.io/artgallery/
-- Private management sign-in: https://masengesho2009.github.io/artgallery/admin/
+- Portfolio: https://keddy-art.vercel.app/
+- Admin: https://keddy-art.vercel.app/admin/
+- Fallback: https://keddy-pencil.vercel.app/ (same deployment, not an independent host)
 
-The two routes are separate. Visitors never use the administrator session. On the public page, an anonymous read-only client retrieves explicitly published records and short-lived image links. The admin dashboard requires an existing Supabase login and membership in the existing studio admin allowlist; database and private storage policies enforce the same authorization independently.
+## Edit and preview
 
-## Manage the gallery
-1. Visit the admin link and sign in with your existing gallery account.
-2. Select **New artwork**, upload a JPEG, PNG, WebP or GIF (up to 10 MB), add title, medium/year and description.
-3. Save as a private draft first. Review the work, then change its status to Published to share it. Use Drafts or Artworks to edit and unpublish.
-4. Open the public gallery in a fresh tab to verify published works. Drafts never appear publicly. Published image URLs can remain usable for up to ten minutes after unpublishing.
-5. If old drawings were saved in the same browser before cloud storage was enabled, the admin offers a private draft import. It does not publish or delete local originals.
+Use Node 22+ and Python 3. In Codespaces run:
 
-Existing Supabase tables, auth and private bucket remain in place. No password or secret/service-role key is committed. Do not commit private photos or backup files to the public repository. Before publishing a photo, check that it contains no personal or location information you do not want to share.
+    git pull --ff-only origin main
+    npm ci
+    npm test
+    npm run build
+    python3 -m http.server 8000 --directory dist
 
-Legacy admin HTML links redirect to the new admin routes. The public gallery intentionally has no admin link.
+Open Ports → 8000 → Open in Browser. Append /admin/ for sign-in. Rebuild after edits.
+The preview uses the same live database. Do not publish test records.
+
+## Project map
+
+- index.html: quote, artist story and contacts.
+- gallery/: sunset background, responsive layout, collection reader and artwork viewer.
+- admin/: sign-in, session checks, dashboard, uploads and private drafts.
+- shared/config.js: browser-safe project URL and publishable key only. Never use service credentials.
+- assets/: pencil photograph. The sunset is embedded in gallery/art.css.
+- scripts/build.cjs: copies only allowed files into dist and serves the pinned Supabase client locally.
+- supabase/migrations/: original database setup. Do not run the initial migration again on the existing project.
+- tests/: adapter tests and browser tests. Browser tests intercept Supabase calls, not real data.
+- admin-login.html and admin-dashboard.html: compatibility redirects for older bookmarks.
+
+## Manage the collection
+
+Use an authorized account. Choose New artwork, enter title and medium/year, add an optional
+description (2,000 characters), and choose an image (JPEG, PNG, WebP or GIF, up to 10 MB).
+Save as Draft first. Review the photo for personal details, then Edit → Publish to public gallery
+→ Save artwork. Check the public collection while signed out. Use Draft again to unpublish.
+Existing signed URLs may work for ten minutes. Delete is permanent.
+Local imports can only read the original browser and origin, not another host.
+
+## Release checks
+
+Run npm run build, npx playwright install chromium, then npm run test:browser.
+Vercel builds main into dist. Preview branches do not replace production.
+Keep the production URL, not a protected preview URL, in applications.
+Test the gallery on another network, including opening a drawing and checking the description.
+DNS errors occur before the app loads. Both Vercel names share the same parent domain.
+If only the managed network fails, contact its administrator. If the site loads but the collection
+shows Retry, check Supabase connectivity, row policies and bucket permissions. Never make the bucket public.
