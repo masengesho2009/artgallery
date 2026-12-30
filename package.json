@@ -1,0 +1,16 @@
+{
+  "name": "keddy-art",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/gallery-flow.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

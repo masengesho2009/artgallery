@@ -1,47 +1,77 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#050505">
-  <title>Admin Sign In — K Art</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../studio-login.css?v=final1">
-</head>
-<body>
-  <header class="login-header">
-    <a class="login-brand" href="../" aria-label="K Art gallery"><i>k</i><span>.</span>art</a>
-    <a class="back-link" href="../">Return to gallery</a>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#050505" />
+    <title>Admin Sign In — K Art</title>
 
-  <main class="login-layout">
-    <section class="login-panel">
-      <div class="login-content">
-        <h1>Sign in</h1>
-        <p class="intro">“Every masterpiece begins with a single stroke.”</p>
+    <link rel="stylesheet" href="./login.css" />
+  </head>
+  <body>
+    <header class="login-header">
+      <a class="login-brand" href="../" aria-label="K Art gallery"
+        ><i>k</i><span>.</span>art</a
+      >
+      <a class="back-link" href="../">Return to gallery</a>
+    </header>
 
-        <form id="admin-login-form" novalidate>
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+    <main class="login-layout">
+      <section class="login-panel">
+        <div class="login-content">
+          <h1>Sign in</h1>
+          <p class="intro">“Every masterpiece begins with a single stroke.”</p>
 
-          <div class="password-heading"><label for="password">Password</label></div>
-          <div class="password-wrap">
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-            <button class="show-password" type="button" aria-label="Show password" aria-pressed="false">Show</button>
-          </div>
+          <form id="admin-login-form" method="post" novalidate>
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              autocomplete="username"
+              placeholder="you@example.com"
+              required
+            />
 
-          <button class="sign-in-button" type="submit">Sign in <span aria-hidden="true">↗</span></button>
-          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-        </form>
-        <p class="login-footer">© 2026 K Art</p>
-      </div>
-    </section>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js?v=final1" data-mode="admin"></script>
-  <script src="../admin-login.js?v=final1"></script>
-</body>
+            <div class="password-heading">
+              <label for="password">Password</label>
+            </div>
+            <div class="password-wrap">
+              <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                class="show-password"
+                type="button"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+
+            <button disabled class="sign-in-button" type="submit">
+              Sign in <span aria-hidden="true">↗</span>
+            </button>
+            <p
+              class="form-message"
+              id="form-message"
+              role="status"
+              aria-live="polite"
+            >
+              Loading sign-in…
+            </p>
+          </form>
+          <p class="login-footer">© 2026 K Art</p>
+        </div>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+    <script src="../shared/config.js" data-mode="admin"></script>
+    <script src="./login.js"></script>
+  </body>
 </html>
