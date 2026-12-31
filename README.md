@@ -1,8 +1,7 @@
 # K Art | Masengesho Keddy Heroise
 
-- Portfolio: https://keddy-art.vercel.app/
-- Admin: https://keddy-art.vercel.app/admin/
-- Fallback: https://keddy-pencil.vercel.app/ (same deployment, not an independent host)
+- Portfolio: https://masengesho2009.github.io/artgallery/
+- Admin: https://masengesho2009.github.io/artgallery/admin/
 
 ## Edit and preview
 
@@ -20,10 +19,10 @@ The preview uses the same live database. Do not publish test records.
 ## Project map
 
 - index.html: quote, artist story and contacts.
-- gallery/: sunset background, responsive layout, collection reader and artwork viewer.
+- gallery/: faded tree background, responsive layout, collection reader and artwork viewer.
 - admin/: sign-in, session checks, dashboard, uploads and private drafts.
 - shared/config.js: browser-safe project URL and publishable key only. Never use service credentials.
-- assets/: pencil photograph. The sunset is embedded in gallery/art.css.
+- assets/: admin pencil photograph, tree.webp background and six bundled drawings in selected/.
 - scripts/build.cjs: copies only allowed files into dist and serves the pinned Supabase client locally.
 - supabase/migrations/: original database setup. Do not run the initial migration again on the existing project.
 - tests/: adapter tests and browser tests. Browser tests intercept Supabase calls, not real data.
@@ -41,9 +40,10 @@ Local imports can only read the original browser and origin, not another host.
 ## Release checks
 
 Run npm run build, npx playwright install chromium, then npm run test:browser.
-Vercel builds main into dist. Preview branches do not replace production.
-Keep the production URL, not a protected preview URL, in applications.
+GitHub Actions tests and builds main, then publishes dist to GitHub Pages.
+Check the Deploy static content to Pages workflow after each push.
+Use the portfolio URL above (including /artgallery/) for applications.
 Test the gallery on another network, including opening a drawing and checking the description.
-DNS errors occur before the app loads. Both Vercel names share the same parent domain.
+DNS errors occur before the app loads.
 If only the managed network fails, contact its administrator. If the site loads but the collection
 shows Retry, check Supabase connectivity, row policies and bucket permissions. Never make the bucket public.
