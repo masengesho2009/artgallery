@@ -21,18 +21,26 @@ let works = selectedWorks,
   failed = false;
 const dialog = $("dialog"),
   search = $("input");
-function picture(item) {
+function picture(item, preview = false) {
+  const [primary, backup] = preview
+    ? [item.thumbnail, item.image]
+    : [item.image, item.thumbnail];
   const img = new Image();
   img.alt = item.title;
   img.decoding = "async";
-  img.onerror = () => img.replaceWith("Image unavailable");
-  img.src = item.image || "data:,";
+  const unavailable = () => img.replaceWith("Image unavailable");
+  img.onerror = () => {
+    if (!primary || !backup || primary === backup) return unavailable();
+    img.onerror = unavailable;
+    img.src = backup;
+  };
+  img.src = primary || backup || "data:,";
   return img;
 }
 function frame(item) {
   const box = document.createElement("span");
   box.className = "frame";
-  const thumbnail = picture({ ...item, image: item.thumbnail || item.image });
+  const thumbnail = picture(item, true);
   thumbnail.loading = "lazy";
   box.append(thumbnail);
   return box;
@@ -130,8 +138,10 @@ async function refresh() {
 
     if (!dialog.open) update(rows.filter((w) => w.status === "published"));
   } catch {
-    failed = true;
-    render();
+    if (!failed) {
+      failed = true;
+      render();
+    }
   } finally {
     busy = false;
   }

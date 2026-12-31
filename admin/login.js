@@ -28,6 +28,7 @@ form.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   submitButton.textContent = "Signing in…";
 
+  let signedIn = false;
   try {
     const { data, error } = await window.studioSupabase.auth.signInWithPassword(
       {
@@ -39,18 +40,28 @@ form.addEventListener("submit", async (event) => {
     if (error) throw error;
     if (!data.session) throw new Error("Sign-in did not create a session.");
 
+    signedIn = true;
     // Authentication alone does not confer gallery management access.
     const verified = await window.studioSupabase.auth.getUser();
-    if (verified.error || !verified.data?.user)
+    if (verified.error || !verified.data?.user?.id ||
+        verified.data.user.id !== data.session.user?.id)
       throw new Error("Unable to verify account.");
     const membership = await window.studioSupabase.rpc("studio_is_admin");
-    if (membership.error || membership.data !== true) {
-      await window.studioSupabase.auth.signOut({ scope: "local" });
+    if (membership.error) throw membership.error;
+    if (membership.data === false) {
       throw new Error("This account is not authorized to manage K Art.");
     }
+    if (membership.data !== true) throw new Error("Unable to verify access.");
     password.value = "";
     window.location.replace("dashboard.html");
   } catch (error) {
+    if (signedIn) {
+      try {
+        await window.studioSupabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Keep the original verification error visible if logout also fails.
+      }
+    }
     message.textContent =
       error.message === "Invalid login credentials"
         ? "The email or password is incorrect. Please try again."

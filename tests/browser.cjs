@@ -64,7 +64,12 @@ server.listen(0, "127.0.0.1", async () => {
       if (path.endsWith("/token")) return reply(session);
       if (path.endsWith("/user")) return reply(user);
       if (path.endsWith("/logout")) return reply({});
-      if (path.endsWith("/studio_is_admin")) return reply(admin);
+      if (path.endsWith("/studio_is_admin")) {
+        if (admin === "offline")
+          return route.fulfill({ status: 503, json: { message: "Unavailable" },
+            headers: { "Access-Control-Allow-Origin": "*" } });
+        return reply(admin);
+      }
       if (path.endsWith("/studio_artworks")) {
         if (!online)
           return route.fulfill({
@@ -115,8 +120,22 @@ server.listen(0, "127.0.0.1", async () => {
       }
     };
     const wait = (selector) => page.locator(selector).first().waitFor();
-    await page.goto(base);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    await page.route("**/shared/supabase.js", async (route) => {
+      await gate;
+      await route.continue();
+    }, { times: 1 });
+    await page.route("**/assets/selected/1-small.webp", (r) => r.abort());
+    await page.goto(base, { waitUntil: "commit" });
+    try {
+      await wait(".card:nth-child(6)");
+    } finally {
+      release();
+    }
     await wait("#status button");
+    await page.locator(".card").first().scrollIntoViewIfNeeded();
+    await page.locator('.card img[src="assets/selected/1.webp"]').evaluate((img) => img.decode());
     online = true;
     await page.click("#status button");
     await page.locator("#status button").waitFor({ state: "hidden" });
@@ -128,6 +147,9 @@ server.listen(0, "127.0.0.1", async () => {
     }
     await page.keyboard.press("Escape");
     await check();
+    await page.goto(base + "/admin-login.html");
+    await page.waitForURL(base + "/admin/");
+    await wait("#email");
     await page.goto(base + "/admin/dashboard.html");
     await wait("#email");
     await check();
@@ -137,6 +159,9 @@ server.listen(0, "127.0.0.1", async () => {
     assert.equal(await page.getAttribute("#password", "type"), "text");
     await page.click(".sign-in-button");
     await wait("text=not authorized");
+    admin = "offline";
+    await page.click(".sign-in-button");
+    await wait("text=We could not verify");
     admin = true;
     await page.click(".sign-in-button");
     await wait("#recent-list .empty");
