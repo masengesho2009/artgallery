@@ -119,7 +119,14 @@ server.listen(0, "127.0.0.1", async () => {
     await wait("#status button");
     online = true;
     await page.click("#status button");
-    await wait("text=Pencil drawings coming soon.");
+    await page.locator("#status button").waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".card").count(), 6);
+    await page.locator(".card").first().click();
+    for (let i = 0; i < 6; i++) {
+      await page.locator("#large img").evaluate((img) => img.decode());
+      await page.click("#next");
+    }
+    await page.keyboard.press("Escape");
     await check();
     await page.goto(base + "/admin/dashboard.html");
     await wait("#email");
@@ -149,7 +156,7 @@ server.listen(0, "127.0.0.1", async () => {
     await page.click("#editor [type=submit]");
     await wait("#recent-list .published");
     await page.goto(base);
-    await wait(".card");
+    await wait(".card:nth-child(7)");
     await check();
     await page.fill("[type=search]", "nothing");
     await page.click("text=Clear search");

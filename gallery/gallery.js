@@ -1,6 +1,19 @@
 "use strict";
 const $ = (q) => document.querySelector(q);
-let works = [],
+// Selected works are bundled, so visitors can view them even if the cloud is offline.
+const selectedWorks = [
+  [1, "Eye Study"],
+  [2, "Portrait by the Water"],
+  [4, "A Young Boy"],
+  [6, "Sunglasses"],
+  [8, "Graduation Portrait"],
+  [9, "Guitar Silhouette"],
+].map(([number, title]) => ({
+  title, medium: "Pencil",
+  image: "assets/selected/" + number + ".webp",
+  thumbnail: "assets/selected/" + number + "-small.webp",
+}));
+let works = selectedWorks,
   filtered = [],
   current = 0,
   group = [],
@@ -19,7 +32,7 @@ function picture(item) {
 function frame(item) {
   const box = document.createElement("span");
   box.className = "frame";
-  const thumbnail = picture(item);
+  const thumbnail = picture({ ...item, image: item.thumbnail || item.image });
   thumbnail.loading = "lazy";
   box.append(thumbnail);
   return box;
@@ -44,6 +57,7 @@ dialog.onkeydown = (e) => {
   if (e.key === "ArrowLeft") openWork(group, current - 1);
 };
 dialog.onclick = (e) => {
+  if (e.target !== dialog) return;
   const r = dialog.getBoundingClientRect();
   if (
     e.clientX < r.left ||
@@ -77,7 +91,7 @@ function render() {
     const retry = document.createElement("button");
     retry.textContent = "Retry";
     retry.onclick = refresh;
-    status.append(" Could not refresh the collection. ", retry);
+    status.append(" Could not check for additional drawings. ", retry);
   }
   $("#grid").replaceChildren(
     ...filtered.map((w, i) => {
@@ -105,7 +119,7 @@ function update(rows) {
   signature = key;
   renewAt = Date.now() + 480000;
   failed = false;
-  works = rows;
+  works = [...rows, ...selectedWorks];
   render();
 }
 async function refresh() {
@@ -122,7 +136,7 @@ async function refresh() {
     busy = false;
   }
 }
-$("#status").textContent = "Loading drawings…";
+render();
 window.addEventListener("DOMContentLoaded", refresh);
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) refresh();
