@@ -435,39 +435,31 @@ body:has(dialog[open]) {
   padding: 5% 6%;
   color: #f7eedf;
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 43%;
-  z-index: -1;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, black 3% 97%, transparent), linear-gradient(transparent, black 3% 97%, transparent);
-  mask-composite: intersect;
-  background:
-    linear-gradient(90deg, var(--dark), #1d1e1bd9 18%, transparent 49%),
-    var(--gallery-art) center 48%/cover no-repeat;
-}
+.hero::before,
 .hero::after {
   content: "";
   position: absolute;
-  inset: 0 0 0 43%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 12% 87%, transparent),
+    linear-gradient(transparent, black 17% 77%, transparent);
+  mask-composite: intersect;
+}
+/* Carry the landscape tones behind the quote without widening the tree. */
+.hero::before {
+  background: var(--gallery-art) center 48% / cover no-repeat;
+  filter: blur(24px);
+  opacity: 0.26;
+  mask-image: linear-gradient(90deg, transparent, black 30% 46%, transparent 66%),
+    linear-gradient(transparent, black 17% 77%, transparent);
+}
+.hero::after {
   background:
-    linear-gradient(
-      to right,
-      var(--dark),
-      transparent 12%,
-      transparent 87%,
-      var(--dark)
-    ),
-    linear-gradient(
-      to bottom,
-      var(--dark),
-      transparent 17%,
-      transparent 77%,
-      var(--dark)
-    );
+    linear-gradient(90deg, var(--dark), #1d1e1bc9 35%, transparent 66%),
+    var(--gallery-art) right 48% / 57% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 43%, black 66% 87%, transparent),
+    linear-gradient(transparent, black 17% 77%, transparent);
 }
 .hero .intro {
   width: 56%;
@@ -487,13 +479,19 @@ body:has(dialog[open]) {
   .hero {
     padding: 30px 7% 164%;
   }
-  .hero::before,
-  .hero::after {
+  .hero::before {
     inset: auto 0 0;
     aspect-ratio: 3/5;
   }
+  .hero::after {
+    display: none;
+  }
   .hero::before {
-    background: var(--gallery-art) center 58%/cover no-repeat;
+    opacity: 1;
+    mask-image: linear-gradient(90deg, transparent, black 12% 87%, transparent),
+      linear-gradient(transparent, black 17% 77%, transparent);
+    filter: none;
+    background: var(--gallery-art) center 58% / cover no-repeat;
   }
 }
 .hero h1 {
@@ -555,4 +553,3 @@ input::placeholder {
     flex-wrap: wrap;
   }
 }
-
