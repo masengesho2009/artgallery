@@ -2,6 +2,11 @@
 const $ = (q) => document.querySelector(q);
 // Selected works are bundled, so visitors can view them even if the cloud is offline.
 const selectedWorks = [
+  ["jan-4", "Between the Fingers"],
+  ["jan-2", "Looking Up"],
+  ["jan-7", "Time in Hand"],
+  ["jan-3", "Floral Crown"],
+  ["jan-5", "A Single Drop"],
   [1, "Eye Study"],
   [2, "Portrait by the Water"],
   [4, "A Young Boy"],

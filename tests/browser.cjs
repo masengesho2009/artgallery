@@ -126,22 +126,22 @@ server.listen(0, "127.0.0.1", async () => {
       await gate;
       await route.continue();
     }, { times: 1 });
-    await page.route("**/assets/selected/1-small.webp", (r) => r.abort());
+    await page.route("**/assets/selected/jan-4-small.webp", (r) => r.abort());
     await page.goto(base, { waitUntil: "commit" });
     try {
-      await wait(".card:nth-child(6)");
+      await wait(".card:nth-child(11)");
     } finally {
       release();
     }
     await wait("#status button");
     await page.locator(".card").first().scrollIntoViewIfNeeded();
-    await page.locator('.card img[src="assets/selected/1.webp"]').evaluate((img) => img.decode());
+    await page.locator('.card img[src="assets/selected/jan-4.webp"]').evaluate((img) => img.decode());
     online = true;
     await page.click("#status button");
     await page.locator("#status button").waitFor({ state: "hidden" });
-    assert.equal(await page.locator(".card").count(), 6);
+    assert.equal(await page.locator(".card").count(), 11);
     await page.locator(".card").first().click();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 11; i++) {
       await page.locator("#large img").evaluate((img) => img.decode());
       await page.click("#next");
     }
@@ -181,7 +181,7 @@ server.listen(0, "127.0.0.1", async () => {
     await page.click("#editor [type=submit]");
     await wait("#recent-list .published");
     await page.goto(base);
-    await wait(".card:nth-child(7)");
+    await wait(".card:nth-child(12)");
     await check();
     await page.fill("[type=search]", "nothing");
     await page.click("text=Clear search");
