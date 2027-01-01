@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>K Art</title>
+  <rect width="64" height="64" rx="14" fill="#1d1e1b"/>
+  <path fill="#f7eedf" d="M13 10 30 7l-7 29 13-11q3-3-3-3l1-3h17l-1 3q-5 0-10 4L29 35l7 13q2 3 6-2l2 2q-9 13-16 4l-6-13-4 16H8l10-40q1-3-6-2Z"/>
+  <circle cx="51" cy="50" r="5.5" fill="#ffbe54"/>
+</svg>
