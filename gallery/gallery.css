@@ -591,3 +591,9 @@ input::placeholder {
   clip-path: inset(1% 4% 3% 5%);
   transform: translateY(1%) scale(1.04);
 }
+.frame img[src="assets/selected/jan-7-small.webp"],
+.frame img[src="assets/selected/jan-7.webp"],
+#large img[src="assets/selected/jan-7.webp"],
+#large img[src="assets/selected/jan-7-small.webp"] {
+  rotate: 180deg;
+}
