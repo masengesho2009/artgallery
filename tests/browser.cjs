@@ -142,6 +142,15 @@ server.listen(0, "127.0.0.1", async () => {
     assert.equal(await page.locator(".card").count(), 11);
     await page.locator(".card").first().click();
     for (let i = 0; i < 11; i++) {
+      if (i === 2) {
+        for (const selector of ['.frame img[src$="/jan-7-small.webp"]', "#large img"]) {
+          const upright = await page.locator(selector).evaluate((img) => {
+            const m = new DOMMatrix(getComputedStyle(img).transform);
+            return img.alt === "Time in Hand" && m.a < 0 && m.d < 0;
+          });
+          assert.ok(upright, selector);
+        }
+      }
       await page.locator("#large img").evaluate((img) => img.decode());
       await page.click("#next");
     }

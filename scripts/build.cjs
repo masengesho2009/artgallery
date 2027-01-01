@@ -39,3 +39,17 @@ for (const file of ["index.html", "admin/index.html", "admin/dashboard.html"]) {
   }
   fs.writeFileSync(dest, html);
 }
+
+// Give each revision its own URL so returning visitors receive the current gallery.
+const { createHash } = require("node:crypto");
+const home = path.join(out, "index.html");
+let page = fs.readFileSync(home, "utf8");
+for (const asset of ["gallery/gallery.css", "gallery/gallery.js", "gallery/art.css"]) {
+  const source = path.join(out, asset);
+  const hash = createHash("sha256").update(fs.readFileSync(source)).digest("hex").slice(0, 12);
+  const ext = path.extname(asset);
+  const version = asset.slice(0, -ext.length) + "." + hash + ext;
+  fs.copyFileSync(source, path.join(out, version));
+  page = page.replace('"' + asset + '"', '"' + version + '"');
+}
+fs.writeFileSync(home, page);
